@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>页面内提示 · 预览</title>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body {
+    font: 14px/1.8 -apple-system, BlinkMacSystemFont, "PingFang SC", system-ui, sans-serif;
+    color: #6b7080;
+    background:
+      radial-gradient(90% 60% at 6% 0%, #e3e6fb 0%, rgba(227, 230, 251, 0) 60%),
+      radial-gradient(80% 50% at 100% 8%, #eee4fb 0%, rgba(238, 228, 251, 0) 58%),
+      radial-gradient(90% 60% at 80% 100%, #e2f2ea 0%, rgba(226, 242, 234, 0) 62%),
+      #f6f7fb;
+  }
+  .fake { padding: 48px 56px; max-width: 620px; }
+  .fake h2 { margin: 0 0 10px; font-size: 18px; color: #3a3e4d; font-weight: 600; }
+  .fake p { margin: 0 0 14px; }
+  .fake .bar { height: 10px; border-radius: 99px; background: rgba(90, 96, 120, .10); margin: 9px 0; }
+  .fake .bar.s { width: 62%; }
+  .fake .bar.m { width: 84%; }
+</style>
+</head>
+<body>
+  <div class="fake">
+    <h2>这是任意网页</h2>
+    <p>浮层出现在右下角，磨砂玻璃卡片，与插件弹窗同一套配色。按 Esc 或点 × 关闭。</p>
+    <div class="bar"></div>
+    <div class="bar s"></div>
+    <div class="bar m"></div>
+    <div class="bar"></div>
+    <div class="bar s"></div>
+  </div>
+
+  <script>
+    // 最小 chrome 环境：截获 code-overlay.js 注册的消息监听器
+    window.__handlers = [];
+    window.chrome = window.chrome || {};
+    window.chrome.runtime = {
+      sendMessage: () => Promise.resolve({ ok: true }),
+      lastError: null,
+      onMessage: { addListener(fn) { window.__handlers.push(fn); } }
+    };
+  </script>
+  <script src="../src/content/code-overlay.js"></script>
+  <script>
+    const SAMPLE = {
+      phone: '+886 903 449 418',
+      message: 'Send this message without editing. (A2XDpO2Uoqg7)'
+    };
+    function fire() {
+      for (const fn of window.__handlers) {
+        fn({ type: 'dpv-capture', payload: SAMPLE }, {}, () => {});
+      }
+    }
+    setTimeout(fire, 60);
+    setInterval(fire, 5000);   // 反复弹一次，方便看动效
+  </script>
+</body>
+</html>

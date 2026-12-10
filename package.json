@@ -1,0 +1,7 @@
+{
+  "name": "qr2msg",
+  "version": "2.9.0",
+  "private": true,
+  "type": "module",
+  "description": "谷歌账号注册三段接力：取目标链接 → 提交发送验证码 → 捕获短信正文"
+}

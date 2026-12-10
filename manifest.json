@@ -1,0 +1,83 @@
+{
+  "manifest_version": 3,
+  "name": "qr2msg · 谷歌注册短信助手",
+  "version": "2.9.0",
+  "description": "谷歌账号注册的三段接力：从 crossflow 页取出 g.co/verify 目标链接、自动提交发送验证码、在验证页读取短信正文并在页面提示。只读取，不改请求与响应。",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "storage",
+    "notifications",
+    "clipboardWrite",
+    "tabs",
+    "scripting",
+    "debugger"
+  ],
+  "host_permissions": [
+    "https://accounts.google.com/*"
+  ],
+  "background": {
+    "service_worker": "src/background/service-worker.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://accounts.google.com/devicephoneverification/*"
+      ],
+      "js": [
+        "src/content/protocol-guard.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "https://accounts.google.com/devicephoneverification/*"
+      ],
+      "js": [
+        "src/content/fetch-hook.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "https://accounts.google.com/devicephoneverification/*"
+      ],
+      "js": [
+        "src/content/code-overlay.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "https://accounts.google.com/lifecycle/*",
+        "https://accounts.google.com/signup/*",
+        "https://accounts.google.com/devicephoneverification/*",
+        "https://g.co/verify/*"
+      ],
+      "js": [
+        "src/content/flow-driver.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_title": "qr2msg · 谷歌注册短信助手",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
